@@ -1,6 +1,7 @@
-# GitHub Private Link · v0.4.0
+# GitHub Private Link · v1.0.0
 
 Private Home-Assistant-Integrationen direkt aus veröffentlichten GitHub-Releases installieren. HACS kann die Brücke als benutzerdefiniertes Repository verteilen, wenn du die Repository-URL als Typ Integration hinzufügst. Die privaten Versionen wählst du in Home Assistant aus.
+[In HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lurik84&repository=Homeassistant-github-private-link&category=integration) · Nach dem Download Home Assistant neu starten.
 
 ## Update von 0.1 bis 0.3
 
