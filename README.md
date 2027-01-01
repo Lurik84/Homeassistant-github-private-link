@@ -1,13 +1,18 @@
-# GitHub Private Link · v0.1.0 Draft
+# GitHub Private Link · v0.2.0
 
-Private Home-Assistant-Integrationen direkt aus veröffentlichten GitHub-Releases installieren. HACS kann die Brücke als benutzerdefiniertes Repository verteilen, sobald sie öffentlich ist. Die privaten Versionen wählst du in Home Assistant aus.
+Private Home-Assistant-Integrationen direkt aus veröffentlichten GitHub-Releases installieren. HACS kann die Brücke als benutzerdefiniertes Repository verteilen, wenn du die Repository-URL als Typ Integration hinzufügst. Die privaten Versionen wählst du in Home Assistant aus.
+
+## Update von 0.1
+
+Bridge über HACS aktualisieren oder nur den Ordner `custom_components/github_private_link` ersetzen. Home Assistant neu starten. Vorhandene Verknüpfungen bleiben erhalten. Für weitere Repositories die Integration erneut hinzufügen.
+
 
 ## Einrichtung
 
 1. Vollständiges Backup erstellen. Den Ordner `custom_components/github_private_link` aus dem Projekt nach `/config/custom_components/github_private_link` kopieren. Home Assistant neu starten.
 2. Auf GitHub einen Fine-grained Personal Access Token mit Ablaufdatum für genau ein Repository und **Contents → Read-only** erstellen. Keine Schreibrechte vergeben.
-3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → GitHub Private Link** die GitHub-URL oder den Namen in der Form `owner/repo`, die Integrationsdomain und den Token eingeben. Pro Domain einen Eintrag anlegen.
-4. Über **Konfigurieren** eine der bis zu 100 veröffentlichten Versionen inklusive Pre-Releases wählen und bestätigen. Danach Home Assistant neu starten und bei Erstinstallation die Zielintegration hinzufügen. Erneut konfigurieren für Updates oder ältere Versionen. Zum Tokenwechsel Eintrag entfernen und neu anlegen.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → GitHub Private Link** die Grund-URL `https://github.com` und den Token eingeben. Optional mit `https://github.com/owner` auf ein Konto beschränken. Privates Repository und Integration aus dem Standardbranch auswählen. Pro Domain einen Eintrag anlegen.
+4. Über **Konfigurieren** eine der bis zu 100 veröffentlichten Versionen inklusive Pre-Releases wählen. Absenden startet direkt die Installation ohne Backup-Pflichtfeld. Der Dialog zeigt Download und Installation an. Bei Erfolg erscheint eine bleibende Neustartbenachrichtigung. Danach Home Assistant neu starten und bei Erstinstallation die Zielintegration hinzufügen. Erneut konfigurieren für Updates oder ältere Versionen. Zum Tokenwechsel Eintrag entfernen und neu anlegen.
 
 ## Grenzen und Sicherheit
 

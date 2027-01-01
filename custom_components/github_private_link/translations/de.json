@@ -1,11 +1,55 @@
 {
- "config": {
-  "step":{"user":{"title":"Privates GitHub-Repository","description":"Token mit Contents-Leserecht nur für dieses Repository. Home Assistant speichert ihn lokal im Klartext.","data":{"repo":"GitHub-URL oder Eigentümer/Repository","domain":"Ordnername unter custom_components","token":"GitHub-Token"}}},
-  "error":{"connection":"Repository, Zugriff und Token prüfen.","invalid_domain":"Ungültige oder reservierte Domain."},
-  "abort":{"already_configured":"Diese Domain ist bereits verknüpft."}
- },
- "options":{
-  "step":{"init":{"title":"Release installieren","description":"Quelle {repo} · Zuletzt installiert {last}. Ersetzt custom_components/{domain} vollständig. Nur vertrauenswürdigen Code installieren. Nach Erfolg Home Assistant neu starten.","data":{"tag":"Version","confirm":"Ich habe ein Backup und möchte diese Version installieren."}}},
-  "abort":{"connection":"GitHub-Zugriff prüfen.","failed":"Installation fehlgeschlagen. Tag, Archivstruktur, Domain und Schreibrechte prüfen.","empty":"Keine veröffentlichten Releases gefunden.","cancelled":"Installation abgebrochen."}
- }
+  "config": {
+    "step": {
+      "user": {
+        "title": "Privates GitHub-Repository",
+        "description": "Mit https://github.com werden alle zugänglichen privaten Repositories angezeigt. Für ein Konto z. B. https://github.com/owner verwenden. Token mit Contents-Leserecht wird lokal im Klartext gespeichert.",
+        "data": {
+          "base": "GitHub-Grund-URL (optional mit Konto)",
+          "token": "GitHub Token"
+        }
+      },
+      "repository": {
+        "title": "Privates Repository auswählen",
+        "data": {
+          "repo": "Repository"
+        }
+      },
+      "component": {
+        "title": "Integration auswählen",
+        "description": "Nach dem Hinzufügen über „Konfigurieren“ eine Version installieren.",
+        "data": {
+          "domain": "Integration"
+        }
+      }
+    },
+    "error": {
+      "connection": "GitHub-URL, Token und Verbindung prüfen.",
+      "no_repos": "Keine privaten Repositories gefunden. Kontofilter und Token-Freigaben prüfen.",
+      "missing": "Kein lesbarer Integrationsordner unter custom_components im Standardbranch. Contents-Leserecht prüfen."
+    },
+    "abort": {
+      "already_configured": "Diese Domain ist bereits verknüpft."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Release installieren",
+        "description": "Quelle {repo} · Zuletzt installiert {last}. Mit dem Absenden wird custom_components/{domain} vollständig ersetzt. Nur vertrauenswürdige Versionen installieren. Danach Home Assistant neu starten.",
+        "data": {
+          "tag": "Version"
+        }
+      }
+    },
+    "abort": {
+      "connection": "GitHub-Zugriff prüfen.",
+      "failed": "Installation fehlgeschlagen. Tag, Archivstruktur, Domain und Schreibrechte prüfen.",
+      "empty": "Keine veröffentlichten Releases gefunden."
+    },
+    "progress": {
+      "download": "1/2 · Lade {tag} von GitHub herunter …",
+      "install": "2/2 · Prüfe Archiv und installiere {tag} …"
+    }
+  }
 }

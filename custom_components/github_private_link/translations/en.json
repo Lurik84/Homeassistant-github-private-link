@@ -1,11 +1,55 @@
 {
- "config": {
-  "step":{"user":{"title":"Private GitHub repository","description":"Grant read-only Contents access to this repository. Home Assistant stores the token locally in plain text.","data":{"repo":"GitHub URL or owner/repository","domain":"Folder under custom_components","token":"GitHub token"}}},
-  "error":{"connection":"Check repository and token access.","invalid_domain":"Invalid or reserved domain."},
-  "abort":{"already_configured":"Domain already linked."}
- },
- "options":{
-  "step":{"init":{"title":"Install release","description":"Source {repo} · Last installed {last}. Replaces custom_components/{domain} completely. Only install trusted code. Restart Home Assistant after success.","data":{"tag":"Version","confirm":"I have a backup and want to install this version."}}},
-  "abort":{"connection":"Check GitHub access.","failed":"Check tag, archive structure, domain and write permissions.","empty":"No published releases.","cancelled":"Installation cancelled."}
- }
+  "config": {
+    "step": {
+      "user": {
+        "title": "Private GitHub repository",
+        "description": "Use https://github.com for all accessible private repositories or https://github.com/owner to filter. The read-only Contents token is stored locally in plain text.",
+        "data": {
+          "base": "GitHub base URL (optionally include owner)",
+          "token": "GitHub Token"
+        }
+      },
+      "repository": {
+        "title": "Choose private repository",
+        "data": {
+          "repo": "Repository"
+        }
+      },
+      "component": {
+        "title": "Choose integration",
+        "description": "After adding, use Configure to install a release.",
+        "data": {
+          "domain": "Integration"
+        }
+      }
+    },
+    "error": {
+      "connection": "Check GitHub URL, token and connection.",
+      "no_repos": "No private repositories found. Check owner and token access.",
+      "missing": "No readable integration under custom_components on the default branch. Check Contents access."
+    },
+    "abort": {
+      "already_configured": "Domain already linked."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Install release",
+        "description": "Source {repo} · Last installed {last}. Submitting replaces custom_components/{domain}. Only install trusted releases. Restart Home Assistant afterwards.",
+        "data": {
+          "tag": "Version"
+        }
+      }
+    },
+    "abort": {
+      "connection": "Check GitHub access.",
+      "failed": "Check tag, archive structure, domain and write permissions.",
+      "empty": "No published releases."
+    },
+    "progress": {
+      "download": "1/2 · Downloading {tag} from GitHub …",
+      "install": "2/2 · Checking archive and installing {tag} …"
+    }
+  }
 }

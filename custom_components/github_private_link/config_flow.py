@@ -3,6 +3,7 @@ import re
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.components import persistent_notification
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -46,6 +47,35 @@ async def fetch(hass, data, tag=None):
         return buf
 
 
+async def github(hass, token, endpoint):
+    async with async_get_clientsession(hass).get(
+        "https://api.github.com/" + endpoint,
+        headers={"Authorization": "Bearer " + token},
+        timeout=30, allow_redirects=False,
+    ) as response:
+        if response.status != 200:
+            raise ValueError
+        return await response.json()
+
+
+async def repositories(hass, token, base):
+    base = base.strip().rstrip("/")
+    if not re.fullmatch(r"https://github\.com(?:/[a-zA-Z0-9-]+)?", base):
+        raise ValueError
+    owner = base.removeprefix("https://github.com").strip("/").lower()
+    names = []
+    page = 1
+    while True:
+        rows = await github(hass, token, f"user/repos?visibility=private&per_page=100&page={page}")
+        for row in rows:
+            name = row["full_name"]
+            if row["private"] and (not owner or name.split("/")[0].lower() == owner):
+                names.append(name)
+        if len(rows) < 100:
+            return sorted(names, key=str.lower)
+        page += 1
+
+
 class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
@@ -55,44 +85,65 @@ class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input:
-            repo = user_input["repo"].strip().removeprefix("https://github.com/").rstrip("/")
-            user_input["repo"] = repo.removesuffix("/releases").removesuffix(".git")
-            domain = user_input["domain"]
-            if not re.fullmatch("[a-z][a-z0-9_]*", domain) or domain in ("hacs", DOMAIN):
-                errors["domain"] = "invalid_domain"
+            self.token = user_input["token"].strip()
+            try:
+                self.repos = await repositories(self.hass, self.token, user_input["base"])
+            except Exception:
+                errors["base"] = "connection"
             else:
-                await self.async_set_unique_id(domain)
-                self._abort_if_unique_id_configured()
-                try:
-                    await fetch(self.hass, user_input)
-                except Exception:
-                    errors["base"] = "connection"
-                else:
-                    return self.async_create_entry(title=domain, data=user_input)
+                if self.repos:
+                    return await self.async_step_repository()
+                errors["base"] = "no_repos"
         return self.async_show_form(step_id="user", errors=errors, data_schema=vol.Schema({
-            vol.Required("repo"): str,
-            vol.Required("domain"): str,
+            vol.Required("base", default="https://github.com"): str,
             vol.Required("token"): selector.TextSelector(
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
             ),
         }))
 
+    async def async_step_repository(self, user_input=None):
+        errors = {}
+        if user_input and user_input["repo"] in self.repos:
+            self.repo = user_input["repo"]
+            try:
+                rows = await github(self.hass, self.token,
+                                    f"repos/{self.repo}/contents/custom_components")
+                self.domains = sorted(
+                    r["name"] for r in rows if r["type"] == "dir"
+                    and re.fullmatch("[a-z][a-z0-9_]*", r["name"])
+                    and r["name"] not in ("hacs", DOMAIN)
+                )
+            except Exception:
+                self.domains = []
+            if self.domains:
+                return await self.async_step_component()
+            errors["base"] = "missing"
+        return self.async_show_form(step_id="repository", errors=errors,
+            data_schema=vol.Schema({vol.Required("repo"): vol.In(self.repos)}))
+
+    async def async_step_component(self, user_input=None):
+        if user_input is None:
+            return self.async_show_form(step_id="component", data_schema=vol.Schema({
+                vol.Required("domain", default=self.domains[0]): vol.In(self.domains)
+            }))
+        domain = user_input["domain"]
+        await self.async_set_unique_id(domain)
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(title=domain, data={
+            "repo": self.repo, "token": self.token, "domain": domain
+        })
+
 
 class Releases(config_entries.OptionsFlow):
+    task = None
+
     async def async_step_init(self, user_input=None):
         data = self.config_entry.data
         if user_input:
-            tag = user_input["tag"]
-            if not user_input["confirm"] or tag not in self.tags:
-                return self.async_abort(reason="cancelled")
-            try:
-                content = await fetch(self.hass, data, tag)
-                await self.hass.async_add_executor_job(
-                    install, self.hass.config.config_dir, data["domain"], content
-                )
-            except Exception:
+            self.tag = user_input["tag"]
+            if self.tag not in self.tags:
                 return self.async_abort(reason="failed")
-            return self.async_create_entry(title="", data={"tag": tag})
+            return await self.async_step_download()
         try:
             releases = await fetch(self.hass, data)
         except Exception:
@@ -104,7 +155,51 @@ class Releases(config_entries.OptionsFlow):
         return self.async_show_form(step_id="init", description_placeholders={
             "repo": data["repo"], "domain": data["domain"],
             "last": self.config_entry.options.get("tag", "—")
-        }, data_schema=vol.Schema({
-            vol.Required("tag"): vol.In(self.tags),
-            vol.Required("confirm", default=False): bool,
-        }))
+        }, data_schema=vol.Schema({vol.Required("tag"): vol.In(self.tags)}))
+
+    async def async_step_download(self, user_input=None):
+        return self.progress("download", "install", self.download)
+
+    async def download(self):
+        self.content = await fetch(self.hass, self.config_entry.data, self.tag)
+
+    async def async_step_install(self, user_input=None):
+        return self.progress("install", "success", self.write_files)
+
+    async def write_files(self):
+        domain = self.config_entry.data["domain"]
+        await self.hass.async_add_executor_job(
+            install, self.hass.config.config_dir, domain, self.content
+        )
+        persistent_notification.async_create(
+            self.hass,
+            f"{domain} {self.tag} wurde installiert. Bitte Home Assistant neu starten "
+            "unter Einstellungen → System → Ein/Aus → Home Assistant neu starten.",
+            title="GitHub Private Link · Neustart erforderlich",
+            notification_id=f"{DOMAIN}_{domain}",
+        )
+
+    async def run_phase(self, work):
+        try:
+            await work()
+        except Exception:
+            return False
+        return True
+
+    def progress(self, step, following, work):
+        if self.task is None:
+            self.task = self.hass.async_create_task(self.run_phase(work))
+        if not self.task.done():
+            return self.async_show_progress(
+                step_id=step, progress_action=step, progress_task=self.task,
+                description_placeholders={"tag": self.tag},
+            )
+        ok = self.task.result()
+        self.task = None
+        return self.async_show_progress_done(next_step_id=following if ok else "failed")
+
+    async def async_step_failed(self, user_input=None):
+        return self.async_abort(reason="failed")
+
+    async def async_step_success(self, user_input=None):
+        return self.async_create_entry(title="", data={"tag": self.tag})
