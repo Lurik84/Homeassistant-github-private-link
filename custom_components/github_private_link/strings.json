@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Private GitHub repository",
-        "description": "Use https://github.com for all accessible private repositories or https://github.com/owner to filter. The read-only Contents token is stored locally in plain text.",
+        "description": "Use https://github.com for all accessible private repositories or https://github.com/owner to filter. The read-only Contents token is used only for this dialog.",
         "data": {
           "base": "GitHub base URL (optionally include owner)",
           "token": "GitHub Token"
@@ -35,17 +35,29 @@
   "options": {
     "step": {
       "init": {
+        "title": "Remove stored token",
+        "description": "Submit to remove the old token from this entry. Revoke it on GitHub too. Cancel to keep it."
+      },
+      "release": {
         "title": "Install release",
         "description": "Source {repo} · Last installed {last}. Submitting replaces custom_components/{domain}. Only install trusted releases. Restart Home Assistant afterwards.",
         "data": {
           "tag": "Version"
+        }
+      },
+      "credentials": {
+        "title": "GitHub access",
+        "description": "Token used only for this dialog. Grant read-only Contents access.",
+        "data": {
+          "token": "GitHub Token"
         }
       }
     },
     "abort": {
       "connection": "Check GitHub access.",
       "failed": "Check tag, archive structure, domain and write permissions.",
-      "empty": "No published releases."
+      "empty": "No published releases.",
+      "removed": "Token removed from this entry. Revoke it on GitHub. Open Configure again for updates."
     },
     "progress": {
       "download": "1/2 · Downloading {tag} from GitHub …",

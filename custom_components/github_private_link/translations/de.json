@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Privates GitHub-Repository",
-        "description": "Mit https://github.com werden alle zugänglichen privaten Repositories angezeigt. Für ein Konto z. B. https://github.com/owner verwenden. Token mit Contents-Leserecht wird lokal im Klartext gespeichert.",
+        "description": "Mit https://github.com werden alle zugänglichen privaten Repositories angezeigt. Für ein Konto z. B. https://github.com/owner verwenden. Token mit Contents-Leserecht gilt nur für diesen Dialog.",
         "data": {
           "base": "GitHub-Grund-URL (optional mit Konto)",
           "token": "GitHub Token"
@@ -35,17 +35,29 @@
   "options": {
     "step": {
       "init": {
+        "title": "Gespeicherten Token entfernen",
+        "description": "Absenden entfernt den alten Token aus diesem Eintrag. Bitte auch bei GitHub widerrufen. Zum Behalten abbrechen."
+      },
+      "release": {
         "title": "Release installieren",
         "description": "Quelle {repo} · Zuletzt installiert {last}. Mit dem Absenden wird custom_components/{domain} vollständig ersetzt. Nur vertrauenswürdige Versionen installieren. Danach Home Assistant neu starten.",
         "data": {
           "tag": "Version"
+        }
+      },
+      "credentials": {
+        "title": "GitHub-Zugriff",
+        "description": "Der Token wird nur für diesen Dialog verwendet. Nur Contents-Leserecht vergeben.",
+        "data": {
+          "token": "GitHub Token"
         }
       }
     },
     "abort": {
       "connection": "GitHub-Zugriff prüfen.",
       "failed": "Installation fehlgeschlagen. Tag, Archivstruktur, Domain und Schreibrechte prüfen.",
-      "empty": "Keine veröffentlichten Releases gefunden."
+      "empty": "Keine veröffentlichten Releases gefunden.",
+      "removed": "Token aus diesem Eintrag entfernt. Alten Token bei GitHub widerrufen. Für Updates erneut Konfigurieren öffnen."
     },
     "progress": {
       "download": "1/2 · Lade {tag} von GitHub herunter …",

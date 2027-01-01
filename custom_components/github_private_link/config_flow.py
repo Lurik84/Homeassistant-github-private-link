@@ -94,6 +94,7 @@ class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if self.repos:
                     return await self.async_step_repository()
                 errors["base"] = "no_repos"
+            self.token = None
         return self.async_show_form(step_id="user", errors=errors, data_schema=vol.Schema({
             vol.Required("base", default="https://github.com"): str,
             vol.Required("token"): selector.TextSelector(
@@ -116,6 +117,7 @@ class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception:
                 self.domains = []
             if self.domains:
+                self.token = None
                 return await self.async_step_component()
             errors["base"] = "missing"
         return self.async_show_form(step_id="repository", errors=errors,
@@ -130,7 +132,7 @@ class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(domain)
         self._abort_if_unique_id_configured()
         return self.async_create_entry(title=domain, data={
-            "repo": self.repo, "token": self.token, "domain": domain
+            "repo": self.repo, "domain": domain
         })
 
 
@@ -138,6 +140,26 @@ class Releases(config_entries.OptionsFlow):
     task = None
 
     async def async_step_init(self, user_input=None):
+        if "token" in self.config_entry.data:
+            if user_input is None:
+                return self.async_show_form(step_id="init", data_schema=vol.Schema({}))
+            clean = dict(self.config_entry.data)
+            del clean["token"]
+            self.hass.config_entries.async_update_entry(self.config_entry, data=clean)
+            return self.async_abort(reason="removed")
+        return await self.async_step_credentials()
+
+    async def async_step_credentials(self, user_input=None):
+        if user_input is None:
+            return self.async_show_form(step_id="credentials", data_schema=vol.Schema({
+                vol.Required("token"): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                )
+            }))
+        self.token = user_input["token"].strip()
+        return await self.async_step_release()
+
+    async def async_step_release(self, user_input=None):
         data = self.config_entry.data
         if user_input:
             self.tag = user_input["tag"]
@@ -145,14 +167,14 @@ class Releases(config_entries.OptionsFlow):
                 return self.async_abort(reason="failed")
             return await self.async_step_download()
         try:
-            releases = await fetch(self.hass, data)
+            releases = await fetch(self.hass, {**data, "token": self.token})
         except Exception:
             return self.async_abort(reason="connection")
         self.tags = {r["tag_name"]: r["tag_name"] + (" (Pre-release)" if r["prerelease"] else "")
                      for r in releases}
         if not self.tags:
             return self.async_abort(reason="empty")
-        return self.async_show_form(step_id="init", description_placeholders={
+        return self.async_show_form(step_id="release", description_placeholders={
             "repo": data["repo"], "domain": data["domain"],
             "last": self.config_entry.options.get("tag", "—")
         }, data_schema=vol.Schema({vol.Required("tag"): vol.In(self.tags)}))
@@ -161,7 +183,12 @@ class Releases(config_entries.OptionsFlow):
         return self.progress("download", "install", self.download)
 
     async def download(self):
-        self.content = await fetch(self.hass, self.config_entry.data, self.tag)
+        try:
+            self.content = await fetch(
+                self.hass, {**self.config_entry.data, "token": self.token}, self.tag
+            )
+        finally:
+            self.token = None
 
     async def async_step_install(self, user_input=None):
         return self.progress("install", "success", self.write_files)
