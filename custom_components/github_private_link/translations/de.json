@@ -1,0 +1,11 @@
+{
+ "config": {
+  "step":{"user":{"title":"Privates GitHub-Repository","description":"Token mit Contents-Leserecht nur für dieses Repository. Home Assistant speichert ihn lokal im Klartext.","data":{"repo":"Eigentümer/Repository","domain":"Ordnername unter custom_components","token":"GitHub-Token"}}},
+  "error":{"connection":"Repository, Zugriff und Token prüfen.","invalid_domain":"Ungültige oder reservierte Domain."},
+  "abort":{"already_configured":"Diese Domain ist bereits verknüpft."}
+ },
+ "options":{
+  "step":{"init":{"title":"Release installieren","description":"Quelle {repo} · Zuletzt installiert {last}. Ersetzt custom_components/{domain} vollständig. Nur vertrauenswürdigen Code installieren. Nach Erfolg Home Assistant neu starten.","data":{"tag":"Version","confirm":"Ich habe ein Backup und möchte diese Version installieren."}}},
+  "abort":{"connection":"GitHub-Zugriff prüfen.","failed":"Installation fehlgeschlagen. Tag, Archivstruktur, Domain und Schreibrechte prüfen.","empty":"Keine veröffentlichten Releases gefunden.","cancelled":"Installation abgebrochen."}
+ }
+}

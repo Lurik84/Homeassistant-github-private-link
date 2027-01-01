@@ -1,1 +1,19 @@
-# Homeassistant-github-private-link
+# GitHub Private Link · v0.1.0 Draft
+
+Private Home-Assistant-Integrationen direkt aus veröffentlichten GitHub-Releases installieren. HACS kann die Brücke als benutzerdefiniertes Repository verteilen, sobald sie öffentlich ist. Die privaten Versionen wählst du in Home Assistant aus.
+
+## Einrichtung
+
+1. Vollständiges Backup erstellen. Den Ordner `custom_components/github_private_link` aus dem Projekt nach `/config/custom_components/github_private_link` kopieren. Home Assistant neu starten.
+2. Auf GitHub einen Fine-grained Personal Access Token mit Ablaufdatum für genau ein Repository und **Contents → Read-only** erstellen. Keine Schreibrechte vergeben.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → GitHub Private Link** den Namen in der Form `owner/repo`, die Integrationsdomain und den Token eingeben. Pro Domain einen Eintrag anlegen.
+4. Über **Konfigurieren** eine der bis zu 100 veröffentlichten Versionen inklusive Pre-Releases wählen und bestätigen. Danach Home Assistant neu starten und bei Erstinstallation die Zielintegration hinzufügen. Erneut konfigurieren für Updates oder ältere Versionen. Zum Tokenwechsel Eintrag entfernen und neu anlegen.
+
+## Grenzen und Sicherheit
+
+- GitHub.com, Quellarchiv des Release-Tags mit `custom_components/<domain>/manifest.json` und `__init__.py`. Keine separaten Release-Assets, Drafts, Add-ons oder Frontend-Karten. Maximal 64 MiB Download und 64 MiB entpackte Zieldateien. Einfache Tags wie v1.2.0-beta.1 verwenden.
+- Nur vertrauenswürdige Repositories und geschützte Tags verwenden. Der Code läuft mit den Rechten von Home Assistant. Keine Signaturprüfung. Token liegen lokal in .storage und ggf. in Backups. Diese Dateien schützen und niemals hochladen. Der Token geht nur an api.github.com.
+- Der gesamte Zielordner wird ersetzt. Keine parallele Verwaltung derselben Domain durch HACS. Die vorherige Kopie liegt unter `/config/.github_private_link/<domain>`. Für manuelle Wiederherstellung HA stoppen, Zielordner beiseite verschieben und Kopie zurückverschieben. Bei Datenmigrationen vollständiges Backup wiederherstellen.
+- Keine automatische Suche im Hintergrund. Die Liste wird beim Öffnen geladen. Die zuletzt installierte Auswahl ist kein Nachweis der laufenden Version.
+
+[HACS-Anmeldung](https://github.com/hacs/integration/blob/79c9f2a436a03dc38e5ed91defa1b8421bacd396/custom_components/hacs/__init__.py#L95) · [HACS-Downloads](https://github.com/hacs/integration/blob/79c9f2a436a03dc38e5ed91defa1b8421bacd396/custom_components/hacs/repositories/base.py#L1248)

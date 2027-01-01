@@ -1,0 +1,11 @@
+{
+ "config": {
+  "step":{"user":{"title":"Private GitHub repository","description":"Grant read-only Contents access to this repository. Home Assistant stores the token locally in plain text.","data":{"repo":"Owner/repository","domain":"Folder under custom_components","token":"GitHub token"}}},
+  "error":{"connection":"Check repository and token access.","invalid_domain":"Invalid or reserved domain."},
+  "abort":{"already_configured":"Domain already linked."}
+ },
+ "options":{
+  "step":{"init":{"title":"Install release","description":"Source {repo} · Last installed {last}. Replaces custom_components/{domain} completely. Only install trusted code. Restart Home Assistant after success.","data":{"tag":"Version","confirm":"I have a backup and want to install this version."}}},
+  "abort":{"connection":"Check GitHub access.","failed":"Check tag, archive structure, domain and write permissions.","empty":"No published releases.","cancelled":"Installation cancelled."}
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "domain": "github_private_link",
+  "name": "GitHub Private Link",
+  "codeowners": ["@Lurik84"],
+  "config_flow": true,
+  "documentation": "https://github.com/Lurik84/Homeassistant-github-private-link",
+  "iot_class": "cloud_polling",
+  "version": "0.1.0"
+}
