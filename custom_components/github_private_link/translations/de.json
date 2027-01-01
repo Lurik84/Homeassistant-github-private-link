@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Privates GitHub-Repository",
-        "description": "Mit https://github.com werden alle zugänglichen privaten Repositories angezeigt. Für ein Konto z. B. https://github.com/owner verwenden. Token mit Contents-Leserecht gilt nur für diesen Dialog.",
+        "description": "Mit https://github.com werden alle zugänglichen privaten Repositories angezeigt. Optional Konto anhängen, z. B. https://github.com/owner. Der Token wird lokal verschlüsselt gespeichert.",
         "data": {
           "base": "GitHub-Grund-URL (optional mit Konto)",
           "token": "GitHub Token"
@@ -29,15 +29,12 @@
       "missing": "Kein lesbarer Integrationsordner unter custom_components im Standardbranch. Contents-Leserecht prüfen."
     },
     "abort": {
-      "already_configured": "Diese Domain ist bereits verknüpft."
+      "already_configured": "Diese Domain ist bereits verknüpft.",
+      "storage": "Schlüsseldatei in .storage und Dateirechte prüfen (0600)."
     }
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Gespeicherten Token entfernen",
-        "description": "Absenden entfernt den alten Token aus diesem Eintrag. Bitte auch bei GitHub widerrufen. Zum Behalten abbrechen."
-      },
       "release": {
         "title": "Release installieren",
         "description": "Quelle {repo} · Zuletzt installiert {last}. Mit dem Absenden wird custom_components/{domain} vollständig ersetzt. Nur vertrauenswürdige Versionen installieren. Danach Home Assistant neu starten.",
@@ -47,7 +44,7 @@
       },
       "credentials": {
         "title": "GitHub-Zugriff",
-        "description": "Der Token wird nur für diesen Dialog verwendet. Nur Contents-Leserecht vergeben.",
+        "description": "Einmalig einen gültigen Token mit Contents-Leserecht eingeben. Er wird lokal verschlüsselt gespeichert.",
         "data": {
           "token": "GitHub Token"
         }
@@ -57,11 +54,14 @@
       "connection": "GitHub-Zugriff prüfen.",
       "failed": "Installation fehlgeschlagen. Tag, Archivstruktur, Domain und Schreibrechte prüfen.",
       "empty": "Keine veröffentlichten Releases gefunden.",
-      "removed": "Token aus diesem Eintrag entfernt. Alten Token bei GitHub widerrufen. Für Updates erneut Konfigurieren öffnen."
+      "storage": "Schlüsseldatei in .storage und Dateirechte prüfen (0600)."
     },
     "progress": {
       "download": "1/2 · Lade {tag} von GitHub herunter …",
       "install": "2/2 · Prüfe Archiv und installiere {tag} …"
+    },
+    "error": {
+      "access": "Zugriff verweigert. Token, Repository und GitHub-Limits prüfen."
     }
   }
 }

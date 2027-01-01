@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Private GitHub repository",
-        "description": "Use https://github.com for all accessible private repositories or https://github.com/owner to filter. The read-only Contents token is used only for this dialog.",
+        "description": "Use https://github.com for all accessible private repositories or https://github.com/owner to filter. The token is stored locally with encryption.",
         "data": {
           "base": "GitHub base URL (optionally include owner)",
           "token": "GitHub Token"
@@ -29,15 +29,12 @@
       "missing": "No readable integration under custom_components on the default branch. Check Contents access."
     },
     "abort": {
-      "already_configured": "Domain already linked."
+      "already_configured": "Domain already linked.",
+      "storage": "Check key file in .storage and permissions (0600)."
     }
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Remove stored token",
-        "description": "Submit to remove the old token from this entry. Revoke it on GitHub too. Cancel to keep it."
-      },
       "release": {
         "title": "Install release",
         "description": "Source {repo} · Last installed {last}. Submitting replaces custom_components/{domain}. Only install trusted releases. Restart Home Assistant afterwards.",
@@ -47,7 +44,7 @@
       },
       "credentials": {
         "title": "GitHub access",
-        "description": "Token used only for this dialog. Grant read-only Contents access.",
+        "description": "Enter a valid read-only Contents token once. It will be encrypted locally.",
         "data": {
           "token": "GitHub Token"
         }
@@ -57,11 +54,14 @@
       "connection": "Check GitHub access.",
       "failed": "Check tag, archive structure, domain and write permissions.",
       "empty": "No published releases.",
-      "removed": "Token removed from this entry. Revoke it on GitHub. Open Configure again for updates."
+      "storage": "Check key file in .storage and permissions (0600)."
     },
     "progress": {
       "download": "1/2 · Downloading {tag} from GitHub …",
       "install": "2/2 · Checking archive and installing {tag} …"
+    },
+    "error": {
+      "access": "Access denied. Check token, repository and GitHub limits."
     }
   }
 }

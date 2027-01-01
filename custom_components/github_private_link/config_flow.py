@@ -8,6 +8,8 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from . import save_token
+from .vault import seal, unseal
 from .installer import LIMIT, install
 
 DOMAIN = "github_private_link"
@@ -30,6 +32,8 @@ async def fetch(hass, data, tag=None):
         allow_redirects=False, timeout=30
     ) as response:
         if tag is None:
+            if response.status in (401, 403, 404):
+                raise PermissionError
             response.raise_for_status()
             return [r for r in await response.json() if not r["draft"]]
         url = response.headers.get("Location", "")
@@ -117,7 +121,6 @@ class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception:
                 self.domains = []
             if self.domains:
-                self.token = None
                 return await self.async_step_component()
             errors["base"] = "missing"
         return self.async_show_form(step_id="repository", errors=errors,
@@ -131,32 +134,48 @@ class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
         domain = user_input["domain"]
         await self.async_set_unique_id(domain)
         self._abort_if_unique_id_configured()
+        try:
+            encrypted = await self.hass.async_add_executor_job(
+                seal, self.hass.config.config_dir, self.token
+            )
+        except (OSError, ValueError):
+            return self.async_abort(reason="storage")
+        finally:
+            self.token = None
         return self.async_create_entry(title=domain, data={
-            "repo": self.repo, "domain": domain
+            "repo": self.repo, "domain": domain, "encrypted_token": encrypted
         })
 
 
 class Releases(config_entries.OptionsFlow):
     task = None
+    replace_token = False
 
     async def async_step_init(self, user_input=None):
-        if "token" in self.config_entry.data:
-            if user_input is None:
-                return self.async_show_form(step_id="init", data_schema=vol.Schema({}))
-            clean = dict(self.config_entry.data)
-            del clean["token"]
-            self.hass.config_entries.async_update_entry(self.config_entry, data=clean)
-            return self.async_abort(reason="removed")
-        return await self.async_step_credentials()
+        encrypted = self.config_entry.data.get("encrypted_token")
+        if not encrypted:
+            return await self.async_step_credentials()
+        try:
+            self.token = await self.hass.async_add_executor_job(
+                unseal, self.hass.config.config_dir, encrypted
+            )
+        except FileNotFoundError:
+            return await self.async_step_credentials()
+        except PermissionError:
+            return self.async_abort(reason="storage")
+        except (OSError, ValueError):
+            return await self.async_step_credentials()
+        return await self.async_step_release()
 
-    async def async_step_credentials(self, user_input=None):
+    async def async_step_credentials(self, user_input=None, *, error=False):
         if user_input is None:
-            return self.async_show_form(step_id="credentials", data_schema=vol.Schema({
+            return self.async_show_form(step_id="credentials", errors={"base": "access"} if error else {}, data_schema=vol.Schema({
                 vol.Required("token"): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
                 )
             }))
         self.token = user_input["token"].strip()
+        self.replace_token = True
         return await self.async_step_release()
 
     async def async_step_release(self, user_input=None):
@@ -168,8 +187,18 @@ class Releases(config_entries.OptionsFlow):
             return await self.async_step_download()
         try:
             releases = await fetch(self.hass, {**data, "token": self.token})
+        except PermissionError:
+            self.token = None
+            self.replace_token = False
+            return await self.async_step_credentials(error=True)
         except Exception:
             return self.async_abort(reason="connection")
+        if self.replace_token:
+            try:
+                await save_token(self.hass, self.config_entry, self.token)
+            except (OSError, ValueError):
+                return self.async_abort(reason="storage")
+            self.replace_token = False
         self.tags = {r["tag_name"]: r["tag_name"] + (" (Pre-release)" if r["prerelease"] else "")
                      for r in releases}
         if not self.tags:
