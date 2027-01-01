@@ -55,6 +55,8 @@ class PrivateLinkFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input:
+            repo = user_input["repo"].strip().removeprefix("https://github.com/").rstrip("/")
+            user_input["repo"] = repo.removesuffix("/releases").removesuffix(".git")
             domain = user_input["domain"]
             if not re.fullmatch("[a-z][a-z0-9_]*", domain) or domain in ("hacs", DOMAIN):
                 errors["domain"] = "invalid_domain"

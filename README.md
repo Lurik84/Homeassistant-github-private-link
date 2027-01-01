@@ -6,7 +6,7 @@ Private Home-Assistant-Integrationen direkt aus veröffentlichten GitHub-Release
 
 1. Vollständiges Backup erstellen. Den Ordner `custom_components/github_private_link` aus dem Projekt nach `/config/custom_components/github_private_link` kopieren. Home Assistant neu starten.
 2. Auf GitHub einen Fine-grained Personal Access Token mit Ablaufdatum für genau ein Repository und **Contents → Read-only** erstellen. Keine Schreibrechte vergeben.
-3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → GitHub Private Link** den Namen in der Form `owner/repo`, die Integrationsdomain und den Token eingeben. Pro Domain einen Eintrag anlegen.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → GitHub Private Link** die GitHub-URL oder den Namen in der Form `owner/repo`, die Integrationsdomain und den Token eingeben. Pro Domain einen Eintrag anlegen.
 4. Über **Konfigurieren** eine der bis zu 100 veröffentlichten Versionen inklusive Pre-Releases wählen und bestätigen. Danach Home Assistant neu starten und bei Erstinstallation die Zielintegration hinzufügen. Erneut konfigurieren für Updates oder ältere Versionen. Zum Tokenwechsel Eintrag entfernen und neu anlegen.
 
 ## Grenzen und Sicherheit

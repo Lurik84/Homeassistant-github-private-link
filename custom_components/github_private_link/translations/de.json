@@ -1,6 +1,6 @@
 {
  "config": {
-  "step":{"user":{"title":"Privates GitHub-Repository","description":"Token mit Contents-Leserecht nur für dieses Repository. Home Assistant speichert ihn lokal im Klartext.","data":{"repo":"Eigentümer/Repository","domain":"Ordnername unter custom_components","token":"GitHub-Token"}}},
+  "step":{"user":{"title":"Privates GitHub-Repository","description":"Token mit Contents-Leserecht nur für dieses Repository. Home Assistant speichert ihn lokal im Klartext.","data":{"repo":"GitHub-URL oder Eigentümer/Repository","domain":"Ordnername unter custom_components","token":"GitHub-Token"}}},
   "error":{"connection":"Repository, Zugriff und Token prüfen.","invalid_domain":"Ungültige oder reservierte Domain."},
   "abort":{"already_configured":"Diese Domain ist bereits verknüpft."}
  },
